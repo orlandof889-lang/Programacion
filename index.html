@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Mi To-Do List Real</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+</head>
+
+<body>
+
+    <h1>Mis Tareas</h1>
+
+    <input type="text" id="taskInput" placeholder="Nueva tarea...">
+
+    <button onclick="addTask()">Agregar</button>
+
+
+
+    <ul id="taskList"></ul>
+
+
+
+    <script>
+
+        // 1. Configuración (Pega aquí tus datos de Supabase)
+
+        const SUPABASE_URL = 'https://ksnqlesfujlkmigohrda.supabase.co';
+
+        const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtzbnFsZXNmdWpsa21pZ29ocmRhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwODEzNDcsImV4cCI6MjA4ODY1NzM0N30.v6a4g4kNXOhinh469_iPnRO1minZODEVWzf6ocEB4xY';
+
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+
+
+        const taskList = document.getElementById('taskList');
+
+
+
+        // 2. Función para obtener tareas de la DB
+
+        async function getTasks() {
+
+            const { data, error } = await supabase.from('tasks').select('*').order('id', { ascending: true });
+
+            if (error) console.error(error);
+
+            else renderTasks(data);
+
+        }
+
+
+
+        function renderTasks(tasks) {
+
+            taskList.innerHTML = '';
+
+            tasks.forEach(task => {
+
+                const li = document.createElement('li');
+
+                li.innerHTML = `
+
+                    <span style="${task.is_completed ? 'text-decoration: line-through' : ''}">${task.title}</span>
+
+                    <button onclick="toggleTask(${task.id}, ${task.is_completed})">✔️</button>
+
+                    <button onclick="deleteTask(${task.id})">🗑️</button>
+
+                `;
+
+                taskList.appendChild(li);
+
+            });
+
+        }
+
+
+
+        // 3. Función para agregar tarea
+
+        async function addTask() {
+
+            const input = document.getElementById('taskInput');
+
+            await supabase.from('tasks').insert([{ title: input.value }]);
+
+            input.value = '';
+
+            getTasks();
+
+        }
+
+
+
+        // 4. Función para marcar como completada
+
+        async function toggleTask(id, status) {
+
+            await supabase.from('tasks').update({ is_completed: !status }).eq('id', id);
+
+            getTasks();
+
+        }
+
+
+
+        // 5. Función para eliminar
+
+        async function deleteTask(id) {
+
+            await supabase.from('tasks').delete().eq('id', id);
+
+            getTasks();
+
+        }
+
+
+
+        // Cargar al inicio
+
+        getTasks();
+
+    </script>
+
+</body>
+
+</html>
